@@ -1,0 +1,6 @@
+﻿Редактор,Поддержка Markdown,React интеграция,Форматирование,Расширяемость,Активность разработки,TypeScript
+Tiptap,✅ Полная,✅ Отличная,"Bold, Italic, H1-H6, Link, Image, Video",✅ Очень гибкий,✅ Активная (2025),✅ Да
+Lexical,✅ Да,✅ Отличная,"Bold, Italic, H1-H6, Link, Image, Video",✅ Гибкий,✅ Активная (Meta),✅ Да
+BlockNote,✅ Да,✅ Отличная,"Bold, Italic, H1-H3, Link, Image",⚠️ Средняя,✅ Новый (2024+),✅ Да
+Quill,⚠️ Через плагины,✅ Хорошая,"Bold, Italic, Headers, Link, Image",✅ Хорошая,⚠️ Замедленная,⚠️ Частично
+Draft.js,⚠️ Ограниченная,✅ Нативная,"Bold, Italic, Link (базовое)",⚠️ Сложная,❌ Заброшен,✅ Да

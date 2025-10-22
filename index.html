@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NoteBase - Приложение для заметок</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6750A4;
+            --secondary: #625B71;
+            --tertiary: #7D5260;
+            --background: #FFFBFE;
+            --surface: #FFFFFF;
+            --error: #BA1A1A;
+            --on-primary: #FFFFFF;
+            --on-background: #1C1B1F;
+            --outline: #79747E;
+            --surface-variant: #E7E0EC;
+            --on-surface-variant: #49454F;
+            --surface-container: #F3EDF7;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --tag-work: #DC2626;
+            --tag-personal: #2563EB;
+            --tag-ideas: #16A34A;
+            --tag-notes: #EAB308;
+            --tag-important: #EA580C;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--background);
+            color: var(--on-background);
+            line-height: 1.6;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+
+        .login-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px var(--shadow);
+            width: 100%;
+            max-width: 400px;
+            margin: 1rem;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-subtitle {
+            color: var(--on-surface-variant);
+            font-size: 0.875rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--on-background);
+            font-size: 0.875rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--outline);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            background: var(--surface);
+            color: var(--on-background);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(103, 80, 164, 0.1);
+        }
+
+        /* Button Styles */
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--on-primary);
+            width: 100%;
+            padding: 14px 24px;
+        }
+
+        .btn-primary:hover {
+            background: #5A47A1;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--outline);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-variant);
+        }
+
+        .btn-outlined {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--outline);
+        }
+
+        .btn-outlined:hover {
+            background: var(--surface-variant);
+        }
+
+        .btn-text {
+            background: transparent;
+            color: var(--primary);
+            border: none;
+        }
+
+        .btn-text:hover {
+            background: rgba(103, 80, 164, 0.08);
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 0.75rem;
+        }
+
+        .btn-icon {
+            background: transparent;
+            border: none;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            color: var(--on-background);
+        }
+
+        .btn-icon:hover {
+            background: var(--surface-variant);
+        }
+
+        /* Main App Layout */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--outline);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--surface);
+            border-right: 1px solid var(--outline);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--outline);
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--on-background);
+        }
+
+        .search-container {
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--outline);
+            border-radius: 20px;
+            font-size: 0.875rem;
+            background: var(--surface-variant);
+            color: var(--on-background);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .filter-container {
+            margin-bottom: 1rem;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--outline);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: var(--surface);
+            color: var(--on-background);
+        }
+
+        /* Notes List */
+        .notes-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 1rem 1rem;
+        }
+
+        .note-card {
+            background: var(--surface);
+            border: 1px solid var(--outline);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .note-card:hover {
+            background: var(--surface-variant);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .note-card.active {
+            background: var(--surface-container);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(103, 80, 164, 0.2);
+        }
+
+        .note-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+            color: var(--on-background);
+            line-height: 1.3;
+        }
+
+        .note-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-date {
+            font-size: 0.75rem;
+            color: var(--on-surface-variant);
+        }
+
+        /* Tag Chips */
+        .tag-chip {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .tag-work { background: var(--tag-work); }
+        .tag-личное { background: var(--tag-personal); }
+        .tag-идеи { background: var(--tag-ideas); }
+        .tag-заметки { background: var(--tag-notes); }
+        .tag-важное { background: var(--tag-important); }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-placeholder {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--on-surface-variant);
+            font-size: 1.125rem;
+            background: var(--surface-variant);
+        }
+
+        /* Editor */
+        .editor-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+        }
+
+        .editor-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--outline);
+            background: var(--surface);
+        }
+
+        .editor-title-input {
+            width: 100%;
+            font-size: 1.5rem;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+            color: var(--on-background);
+            margin-bottom: 1rem;
+            padding: 8px 0;
+        }
+
+        .editor-title-input:focus {
+            outline: none;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .editor-meta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .editor-tag-select {
+            padding: 8px 12px;
+            border: 1px solid var(--outline);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            background: var(--surface);
+            color: var(--on-background);
+            min-width: 150px;
+        }
+
+        .editor-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+
+        /* Toolbar */
+        .editor-toolbar {
+            display: flex;
+            gap: 4px;
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--outline);
+            background: var(--surface-variant);
+            flex-wrap: wrap;
+        }
+
+        .toolbar-btn {
+            padding: 6px 8px;
+            border: none;
+            background: transparent;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--on-background);
+            transition: all 0.2s ease;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toolbar-btn:hover {
+            background: var(--surface-container);
+        }
+
+        .toolbar-btn.active {
+            background: var(--primary);
+            color: var(--on-primary);
+        }
+
+        .toolbar-divider {
+            width: 1px;
+            background: var(--outline);
+            margin: 0 4px;
+        }
+
+        .toolbar-select {
+            padding: 4px 8px;
+            border: 1px solid var(--outline);
+            border-radius: 4px;
+            font-size: 0.875rem;
+            background: var(--surface);
+            color: var(--on-background);
+            min-width: 100px;
+        }
+
+        /* Editor Content */
+        .editor-content {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .editor-area {
+            min-height: 300px;
+            border: none;
+            outline: none;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--on-background);
+            background: transparent;
+            width: 100%;
+        }
+
+        .editor-area:empty:before {
+            content: attr(data-placeholder);
+            color: var(--on-surface-variant);
+            font-style: italic;
+        }
+
+        /* Editor Content Formatting */
+        .editor-area h1 { font-size: 2rem; font-weight: 700; margin: 1rem 0; }
+        .editor-area h2 { font-size: 1.75rem; font-weight: 600; margin: 0.875rem 0; }
+        .editor-area h3 { font-size: 1.5rem; font-weight: 600; margin: 0.75rem 0; }
+        .editor-area h4 { font-size: 1.25rem; font-weight: 600; margin: 0.625rem 0; }
+        .editor-area h5 { font-size: 1.125rem; font-weight: 600; margin: 0.5rem 0; }
+        .editor-area h6 { font-size: 1rem; font-weight: 600; margin: 0.5rem 0; }
+        .editor-area p { margin: 0.75rem 0; }
+        .editor-area strong { font-weight: 700; }
+        .editor-area em { font-style: italic; }
+        .editor-area a { color: var(--primary); text-decoration: underline; }
+        .editor-area img { max-width: 100%; height: auto; margin: 1rem 0; border-radius: 8px; }
+        .editor-area ul, .editor-area ol { margin: 0.75rem 0; padding-left: 1.5rem; }
+        .editor-area li { margin: 0.25rem 0; }
+        .editor-area iframe { max-width: 100%; margin: 1rem 0; border-radius: 8px; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 8px 32px var(--shadow);
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--on-background);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--outline);
+                max-height: 40vh;
+            }
+
+            .main-content {
+                height: 60vh;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .status-indicator {
+            padding: 0.5rem 1rem;
+            background: var(--surface-variant);
+            color: var(--on-surface-variant);
+            font-size: 0.75rem;
+            text-align: center;
+            border-bottom: 1px solid var(--outline);
+        }
+
+        .status-indicator.unsaved {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        /* Material Icons fallback */
+        .material-icons {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1 class="login-title">NoteBase</h1>
+                <p class="login-subtitle">Ваше приложение для заметок</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        class="form-input" 
+                        placeholder="admin@notebase.app" 
+                        value="admin@notebase.app"
+                        required
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Пароль</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="form-input" 
+                        placeholder="Введите пароль" 
+                        value="NoteBase2025!"
+                        required
+                    >
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    Войти
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden">
+        <div class="app-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h2 class="sidebar-title">Заметки</h2>
+                        <button class="btn btn-text" onclick="logout()">
+                            Выйти
+                        </button>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="createNewNote()" style="width: 100%; margin-bottom: 1rem;">
+                        + Создать заметку
+                    </button>
+                    
+                    <div class="search-container">
+                        <input 
+                            type="text" 
+                            id="searchInput" 
+                            class="search-input" 
+                            placeholder="Поиск заметок..." 
+                            oninput="searchNotes()"
+                        >
+                    </div>
+                    
+                    <div class="filter-container">
+                        <select id="tagFilter" class="filter-select" onchange="filterByTag()">
+                            <option value="">Все теги</option>
+                            <option value="Работа">Работа</option>
+                            <option value="Личное">Личное</option>
+                            <option value="Идеи">Идеи</option>
+                            <option value="Заметки">Заметки</option>
+                            <option value="Важное">Важное</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-text btn-small" onclick="clearFilters()" style="width: 100%;">
+                        Сбросить фильтры
+                    </button>
+                </div>
+                
+                <div id="notesList" class="notes-list">
+                    <!-- Notes will be populated here -->
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Placeholder -->
+                <div id="contentPlaceholder" class="content-placeholder">
+                    <div style="text-align: center;">
+                        <h3>Добро пожаловать в NoteBase</h3>
+                        <p style="margin-top: 0.5rem; color: var(--on-surface-variant);">Выберите заметку или создайте новую</p>
+                    </div>
+                </div>
+
+                <!-- Editor -->
+                <div id="editorContainer" class="editor-container hidden">
+                    <div id="statusIndicator" class="status-indicator hidden"></div>
+                    
+                    <div class="editor-header">
+                        <input 
+                            type="text" 
+                            id="noteTitle" 
+                            class="editor-title-input" 
+                            placeholder="Название заметки" 
+                            oninput="markAsUnsaved()"
+                        >
+                        
+                        <div class="editor-meta">
+                            <select id="noteTag" class="editor-tag-select" onchange="markAsUnsaved()">
+                                <option value="">Выберите тег</option>
+                                <option value="Работа">Работа</option>
+                                <option value="Личное">Личное</option>
+                                <option value="Идеи">Идеи</option>
+                                <option value="Заметки">Заметки</option>
+                                <option value="Важное">Важное</option>
+                            </select>
+                            
+                            <div class="editor-actions">
+                                <button id="saveBtn" class="btn btn-primary" onclick="saveCurrentNote()">
+                                    Сохранить
+                                </button>
+                                <button id="deleteBtn" class="btn btn-secondary" onclick="deleteCurrentNote()">
+                                    Удалить
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Toolbar -->
+                    <div class="editor-toolbar">
+                        <button class="toolbar-btn" onclick="execCommand('bold')" title="Жирный">
+                            <strong>B</strong>
+                        </button>
+                        <button class="toolbar-btn" onclick="execCommand('italic')" title="Курсив">
+                            <em>I</em>
+                        </button>
+                        
+                        <div class="toolbar-divider"></div>
+                        
+                        <select class="toolbar-select" onchange="formatBlock(this.value)">
+                            <option value="">Обычный текст</option>
+                            <option value="h1">Заголовок 1</option>
+                            <option value="h2">Заголовок 2</option>
+                            <option value="h3">Заголовок 3</option>
+                            <option value="h4">Заголовок 4</option>
+                            <option value="h5">Заголовок 5</option>
+                            <option value="h6">Заголовок 6</option>
+                        </select>
+                        
+                        <div class="toolbar-divider"></div>
+                        
+                        <button class="toolbar-btn" onclick="insertLink()" title="Вставить ссылку">
+                            🔗
+                        </button>
+                        <button class="toolbar-btn" onclick="insertImage()" title="Вставить изображение">
+                            🖼️
+                        </button>
+                        <button class="toolbar-btn" onclick="insertVideo()" title="Вставить видео">
+                            🎬
+                        </button>
+                    </div>
+
+                    <!-- Editor Content -->
+                    <div class="editor-content">
+                        <div 
+                            id="editorArea" 
+                            class="editor-area" 
+                            contenteditable="true" 
+                            data-placeholder="Начните писать..."
+                            oninput="markAsUnsaved()"
+                        ></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="linkModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Добавить ссылку</h3>
+            <div class="form-group">
+                <label class="form-label">URL</label>
+                <input type="url" id="linkUrl" class="form-input" placeholder="https://example.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Текст ссылки</label>
+                <input type="text" id="linkText" class="form-input" placeholder="Описание ссылки">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('linkModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="insertLinkConfirm()">Вставить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Добавить изображение</h3>
+            <div class="form-group">
+                <label class="form-label">URL изображения</label>
+                <input type="url" id="imageUrl" class="form-input" placeholder="https://example.com/image.jpg">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Описание (alt)</label>
+                <input type="text" id="imageAlt" class="form-input" placeholder="Описание изображения">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('imageModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="insertImageConfirm()">Вставить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Добавить видео</h3>
+            <div class="form-group">
+                <label class="form-label">URL видео (YouTube/Vimeo)</label>
+                <input type="url" id="videoUrl" class="form-input" placeholder="https://youtube.com/watch?v=...">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('videoModal')">Отмена</button>
+                <button class="btn btn-primary" onclick="insertVideoConfirm()">Вставить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3 class="modal-title">Удалить заметку</h3>
+            <p style="margin-bottom: 1.5rem; color: var(--on-surface-variant);">Вы уверены, что хотите удалить эту заметку? Это действие нельзя отменить.</p>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal('deleteModal')">Отмена</button>
+                <button class="btn btn-primary" style="background: var(--error);" onclick="confirmDelete()">Удалить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let notes = [];
+        let currentNoteId = null;
+        let isUnsaved = false;
+        let filteredNotes = [];
+
+        // Test account and initial data
+        const TEST_ACCOUNT = {
+            email: 'admin@notebase.app',
+            password: 'NoteBase2025!'
+        };
+
+        const INITIAL_NOTES = [
+            {
+                id: 1,
+                title: 'Добро пожаловать в NoteBase',
+                tag: 'Личное',
+                content: '<h1>Привет!</h1><p>Это ваше приложение для заметок с поддержкой <strong>форматирования</strong> и <em>Markdown</em>.</p><p>Используйте панель инструментов для форматирования текста.</p>',
+                createdAt: '2025-10-20T10:00:00Z',
+                updatedAt: '2025-10-20T10:00:00Z'
+            },
+            {
+                id: 2,
+                title: 'Список задач',
+                tag: 'Работа',
+                content: '<h2>Задачи на неделю</h2><p>Основные задачи:</p><ul><li>Завершить проект</li><li>Отправить отчет</li><li>Встреча с командой</li></ul>',
+                createdAt: '2025-10-21T14:30:00Z',
+                updatedAt: '2025-10-21T14:30:00Z'
+            },
+            {
+                id: 3,
+                title: 'Интересная идея',
+                tag: 'Идеи',
+                content: '<p>Создать приложение для управления временем с интеграцией календаря и задач.</p><p>Основные фичи:</p><ul><li>Планирование</li><li>Трекинг времени</li><li>Аналитика</li></ul>',
+                createdAt: '2025-10-22T09:15:00Z',
+                updatedAt: '2025-10-22T09:15:00Z'
+            }
+        ];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Initialize with sample data
+            notes = [...INITIAL_NOTES];
+            filteredNotes = [...notes];
+            renderNotesList();
+        }
+
+        // Authentication
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email === TEST_ACCOUNT.email && password === TEST_ACCOUNT.password) {
+                currentUser = { email };
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                renderNotesList();
+            } else {
+                alert('Неверный email или пароль');
+            }
+        });
+
+        function logout() {
+            currentUser = null;
+            currentNoteId = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            hideEditor();
+        }
+
+        // Notes Management
+        function renderNotesList() {
+            const notesList = document.getElementById('notesList');
+            notesList.innerHTML = '';
+            
+            filteredNotes.forEach(note => {
+                const noteCard = document.createElement('div');
+                noteCard.className = `note-card ${note.id === currentNoteId ? 'active' : ''}`;
+                noteCard.onclick = () => openNote(note.id);
+                
+                noteCard.innerHTML = `
+                    <div class="note-title">${note.title}</div>
+                    <div class="note-meta">
+                        <span class="tag-chip tag-${note.tag.toLowerCase()}">${note.tag}</span>
+                        <span class="note-date">${formatDate(note.updatedAt)}</span>
+                    </div>
+                `;
+                
+                notesList.appendChild(noteCard);
+            });
+        }
+
+        function openNote(noteId) {
+            if (isUnsaved && !confirm('У вас есть несохраненные изменения. Продолжить без сохранения?')) {
+                return;
+            }
+            
+            const note = notes.find(n => n.id === noteId);
+            if (!note) return;
+            
+            currentNoteId = noteId;
+            isUnsaved = false;
+            
+            document.getElementById('contentPlaceholder').classList.add('hidden');
+            document.getElementById('editorContainer').classList.remove('hidden');
+            
+            document.getElementById('noteTitle').value = note.title;
+            document.getElementById('noteTag').value = note.tag;
+            document.getElementById('editorArea').innerHTML = note.content;
+            
+            updateSaveButton();
+            renderNotesList();
+        }
+
+        function createNewNote() {
+            if (isUnsaved && !confirm('У вас есть несохраненные изменения. Продолжить без сохранения?')) {
+                return;
+            }
+            
+            currentNoteId = null;
+            isUnsaved = false;
+            
+            document.getElementById('contentPlaceholder').classList.add('hidden');
+            document.getElementById('editorContainer').classList.remove('hidden');
+            
+            document.getElementById('noteTitle').value = '';
+            document.getElementById('noteTag').value = '';
+            document.getElementById('editorArea').innerHTML = '';
+            
+            updateSaveButton();
+            document.getElementById('noteTitle').focus();
+            renderNotesList();
+        }
+
+        function saveCurrentNote() {
+            const title = document.getElementById('noteTitle').value.trim();
+            const tag = document.getElementById('noteTag').value;
+            const content = document.getElementById('editorArea').innerHTML;
+            
+            if (!title) {
+                alert('Введите название заметки');
+                return;
+            }
+            
+            if (!tag) {
+                alert('Выберите тег');
+                return;
+            }
+            
+            const now = new Date().toISOString();
+            
+            if (currentNoteId) {
+                // Update existing note
+                const noteIndex = notes.findIndex(n => n.id === currentNoteId);
+                if (noteIndex !== -1) {
+                    notes[noteIndex] = {
+                        ...notes[noteIndex],
+                        title,
+                        tag,
+                        content,
+                        updatedAt: now
+                    };
+                }
+            } else {
+                // Create new note
+                const newNote = {
+                    id: Date.now(),
+                    title,
+                    tag,
+                    content,
+                    createdAt: now,
+                    updatedAt: now
+                };
+                notes.unshift(newNote);
+                currentNoteId = newNote.id;
+            }
+            
+            isUnsaved = false;
+            updateSaveButton();
+            applyFilters();
+            renderNotesList();
+        }
+
+        function deleteCurrentNote() {
+            if (!currentNoteId) return;
+            openModal('deleteModal');
+        }
+
+        function confirmDelete() {
+            if (!currentNoteId) return;
+            
+            notes = notes.filter(n => n.id !== currentNoteId);
+            currentNoteId = null;
+            isUnsaved = false;
+            
+            hideEditor();
+            applyFilters();
+            renderNotesList();
+            closeModal('deleteModal');
+        }
+
+        function hideEditor() {
+            document.getElementById('editorContainer').classList.add('hidden');
+            document.getElementById('contentPlaceholder').classList.remove('hidden');
+        }
+
+        function markAsUnsaved() {
+            isUnsaved = true;
+            updateSaveButton();
+        }
+
+        function updateSaveButton() {
+            const saveBtn = document.getElementById('saveBtn');
+            const statusIndicator = document.getElementById('statusIndicator');
+            
+            if (isUnsaved) {
+                saveBtn.style.background = 'var(--primary)';
+                saveBtn.disabled = false;
+                statusIndicator.textContent = 'Несохраненные изменения';
+                statusIndicator.className = 'status-indicator unsaved';
+                statusIndicator.classList.remove('hidden');
+            } else {
+                saveBtn.style.background = 'var(--outline)';
+                saveBtn.disabled = true;
+                statusIndicator.classList.add('hidden');
+            }
+        }
+
+        // Search and Filter
+        function searchNotes() {
+            applyFilters();
+        }
+
+        function filterByTag() {
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const selectedTag = document.getElementById('tagFilter').value;
+            
+            filteredNotes = notes.filter(note => {
+                const matchesSearch = note.title.toLowerCase().includes(searchTerm);
+                const matchesTag = !selectedTag || note.tag === selectedTag;
+                return matchesSearch && matchesTag;
+            });
+            
+            renderNotesList();
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('tagFilter').value = '';
+            filteredNotes = [...notes];
+            renderNotesList();
+        }
+
+        // Editor Commands
+        function execCommand(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('editorArea').focus();
+            markAsUnsaved();
+        }
+
+        function formatBlock(tag) {
+            if (tag) {
+                document.execCommand('formatBlock', false, tag);
+            } else {
+                document.execCommand('formatBlock', false, 'div');
+            }
+            document.getElementById('editorArea').focus();
+            markAsUnsaved();
+        }
+
+        function insertLink() {
+            const selection = window.getSelection().toString();
+            document.getElementById('linkText').value = selection || '';
+            document.getElementById('linkUrl').value = '';
+            openModal('linkModal');
+        }
+
+        function insertLinkConfirm() {
+            const url = document.getElementById('linkUrl').value;
+            const text = document.getElementById('linkText').value;
+            
+            if (!url || !text) {
+                alert('Заполните все поля');
+                return;
+            }
+            
+            const link = `<a href="${url}" target="_blank">${text}</a>`;
+            document.execCommand('insertHTML', false, link);
+            
+            closeModal('linkModal');
+            document.getElementById('editorArea').focus();
+            markAsUnsaved();
+        }
+
+        function insertImage() {
+            document.getElementById('imageUrl').value = '';
+            document.getElementById('imageAlt').value = '';
+            openModal('imageModal');
+        }
+
+        function insertImageConfirm() {
+            const url = document.getElementById('imageUrl').value;
+            const alt = document.getElementById('imageAlt').value || 'image';
+            
+            if (!url) {
+                alert('Введите URL изображения');
+                return;
+            }
+            
+            const img = `<img src="${url}" alt="${alt}" style="max-width: 100%; height: auto;">`;
+            document.execCommand('insertHTML', false, img);
+            
+            closeModal('imageModal');
+            document.getElementById('editorArea').focus();
+            markAsUnsaved();
+        }
+
+        function insertVideo() {
+            document.getElementById('videoUrl').value = '';
+            openModal('videoModal');
+        }
+
+        function insertVideoConfirm() {
+            const url = document.getElementById('videoUrl').value;
+            
+            if (!url) {
+                alert('Введите URL видео');
+                return;
+            }
+            
+            let videoEmbed = '';
+            
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                const videoId = extractYouTubeId(url);
+                if (videoId) {
+                    videoEmbed = `<iframe width="560" height="315" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                }
+            } else if (url.includes('vimeo.com')) {
+                const videoId = extractVimeoId(url);
+                if (videoId) {
+                    videoEmbed = `<iframe src="https://player.vimeo.com/video/${videoId}" width="560" height="315" frameborder="0" allowfullscreen></iframe>`;
+                }
+            } else {
+                videoEmbed = `<video controls style="max-width: 100%;"><source src="${url}">Ваш браузер не поддерживает видео.</video>`;
+            }
+            
+            if (videoEmbed) {
+                document.execCommand('insertHTML', false, videoEmbed);
+            } else {
+                alert('Неподдерживаемый формат видео');
+                return;
+            }
+            
+            closeModal('videoModal');
+            document.getElementById('editorArea').focus();
+            markAsUnsaved();
+        }
+
+        function extractYouTubeId(url) {
+            const regex = /(?:youtube\.com\/(?:[^/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?/\s]{11})/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        function extractVimeoId(url) {
+            const regex = /vimeo\.com\/(?:.*#|.*videos\/)?([0-9]+)/;
+            const match = url.match(regex);
+            return match ? match[1] : null;
+        }
+
+        // Modal Management
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Utility Functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffTime = Math.abs(now - date);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            if (diffDays === 1) {
+                return 'Сегодня';
+            } else if (diffDays === 2) {
+                return 'Вчера';
+            } else if (diffDays <= 7) {
+                return `${diffDays - 1} дн. назад`;
+            } else {
+                return date.toLocaleDateString('ru-RU', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+        }
+
+        // Close modals on outside click
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                switch(e.key) {
+                    case 's':
+                        e.preventDefault();
+                        if (currentNoteId !== null || document.getElementById('noteTitle').value) {
+                            saveCurrentNote();
+                        }
+                        break;
+                    case 'b':
+                        if (document.getElementById('editorArea').contains(document.activeElement)) {
+                            e.preventDefault();
+                            execCommand('bold');
+                        }
+                        break;
+                    case 'i':
+                        if (document.getElementById('editorArea').contains(document.activeElement)) {
+                            e.preventDefault();
+                            execCommand('italic');
+                        }
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

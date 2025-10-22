@@ -1,0 +1,9 @@
+﻿Компонент,Рекомендация,Альтернатива,Причина выбора
+Frontend Framework,Next.js 14/15 (App Router),React + Vite,"SSR/SSG из коробки, React Server Components, оптимизация для Vercel, встроенный роутинг"
+UI Library,MUI (Material-UI) v5/v6 или Actify,Material-Tailwind / Shadcn/ui,"Наиболее полная реализация Material Design, большое сообщество, TypeScript"
+WYSIWYG Editor,Tiptap v2,BlockNote / Lexical,"Самый гибкий WYSIWYG, поддержка Markdown, расширяемость, активная разработка"
+Database,Dexie.js (IndexedDB),Vercel Postgres (Neon) / Supabase,"Локальное хранение, офлайн-first, быстрая работа, не требует бэкенда на free tier"
+Authentication,NextAuth.js / Встроенная авторизация,Clerk / Supabase Auth,"Простая интеграция с Next.js, множество провайдеров"
+Deployment,Vercel (бесплатный тариф),Netlify / Cloudflare Pages,"Оптимальная интеграция с Next.js, автоматический CI/CD, edge functions"
+State Management,React Context / Zustand,Recoil / Jotai,"Легковесные, подходят для небольших приложений"
+Styling,Material Design 3 (Actify или MUI + кастомная тема),Tailwind CSS + Material-Tailwind,"MD3 guidelines, современный дизайн, компонентный подход"

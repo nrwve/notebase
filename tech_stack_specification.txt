@@ -1,0 +1,235 @@
+
+РЕКОМЕНДУЕМЫЙ СТЕК ДЛЯ ЗАМЕТОЧНОГО ПРИЛОЖЕНИЯ НА VERCEL
+===========================================================
+
+📦 FRONTEND ФРЕЙМВОРК
+---------------------
+Next.js 14/15 (App Router)
+- React Server Components для оптимизации производительности
+- Встроенная маршрутизация (app directory)
+- SSR/SSG из коробки
+- Оптимальная интеграция с Vercel
+- Image Optimization
+- API Routes для бэкенд логики (если понадобится)
+
+Команда установки:
+npx create-next-app@latest my-notes-app --typescript --tailwind --app
+
+
+🎨 UI БИБЛИОТЕКА (Material Design 3)
+------------------------------------
+ВАРИАНТ 1: Actify (Рекомендуется для MD3)
+- Полная реализация Material Design 3
+- TypeScript из коробки
+- Tailwind CSS + Framer Motion
+- Активная разработка (2025)
+- Меньше весит чем MUI
+
+npm install actify
+
+ВАРИАНТ 2: MUI (Material-UI) v6
+- Самая популярная библиотека (3.7M npm загрузок/неделю)
+- Огромное сообщество
+- Сейчас на Material Design 2, MD3 планируется в v8 (сентябрь 2025)
+- Больше компонентов
+
+npm install @mui/material @emotion/react @emotion/styled
+
+
+✍️ WYSIWYG РЕДАКТОР
+-------------------
+Tiptap v2
+- Самый гибкий и расширяемый
+- Полная поддержка Markdown (парсинг и сериализация)
+- React hooks из коробки
+- Все нужные форматирования: Bold, Italic, H1-H6, Link, Image, Video
+- Активная разработка
+- TypeScript поддержка
+
+npm install @tiptap/react @tiptap/starter-kit @tiptap/extension-image @tiptap/extension-link
+
+
+💾 БАЗА ДАННЫХ
+--------------
+Dexie.js (обертка для IndexedDB)
+- Клиентское хранилище (до 50% свободного диска)
+- Офлайн-first подход
+- Реактивность через useLiveQuery (Dexie React Hooks)
+- Не требует бэкенда = бесплатно навсегда
+- Отличная производительность
+- TypeScript поддержка
+
+npm install dexie dexie-react-hooks
+
+ПОЧЕМУ НЕ Vercel Postgres:
+- Лимит 512 MB на free tier
+- Только 60 часов compute time в месяц
+- Требует настройку бэкенда
+- Для заметок локальное хранилище лучше
+
+
+🔐 АВТОРИЗАЦИЯ
+--------------
+Простая кастомная авторизация
+- Логин/email + пароль
+- Хранение в IndexedDB
+- bcrypt для хеширования паролей
+- JWT токены в localStorage/cookies
+
+npm install bcryptjs jsonwebtoken
+npm install -D @types/bcryptjs @types/jsonwebtoken
+
+АЛЬТЕРНАТИВА (если нужна OAuth):
+NextAuth.js (Auth.js v5)
+npm install next-auth@beta
+
+
+🎭 STATE MANAGEMENT
+-------------------
+Zustand (легковесный)
+- Простой API
+- Без boilerplate
+- React hooks
+- TypeScript
+
+npm install zustand
+
+АЛЬТЕРНАТИВА: React Context (встроенный, бесплатный)
+
+
+🎨 СТИЛИЗАЦИЯ
+-------------
+Tailwind CSS (уже включен при создании Next.js проекта)
++ Actify использует Tailwind
++ Кастомизация для Material Design 3
+
+
+📂 СТРУКТУРА БАЗЫ ДАННЫХ (Dexie)
+---------------------------------
+// db.ts
+import Dexie, { Table } from 'dexie';
+
+interface Note {
+  id?: number;
+  title: string;
+  content: string; // HTML/Markdown from Tiptap
+  tag: string;
+  createdAt: Date;
+  updatedAt: Date;
+  userId?: string; // если нужна мультиаккаунтность
+}
+
+interface User {
+  id?: number;
+  email: string;
+  passwordHash: string;
+  createdAt: Date;
+}
+
+class NotesDatabase extends Dexie {
+  notes!: Table<Note>;
+  users!: Table<User>;
+
+  constructor() {
+    super('NotesDB');
+    this.version(1).stores({
+      notes: '++id, title, tag, createdAt, updatedAt, userId',
+      users: '++id, email'
+    });
+  }
+}
+
+export const db = new NotesDatabase();
+
+
+📋 ФУНКЦИОНАЛЬНОСТЬ
+-------------------
+✅ Авторизация (email + password)
+✅ Создание заметки (title, content, tag)
+✅ WYSIWYG редактор с форматированием:
+   - Bold, Italic
+   - H1, H2, H3, H4, H5, H6
+   - Добавить ссылку
+   - Добавить изображение
+   - Добавить видео
+✅ Markdown поддержка
+✅ Список заметок слева с тегами
+✅ Отображение контента справа
+✅ Удаление заметок
+✅ Поиск по названию
+✅ Фильтрация по тегам
+✅ Material Design 3 дизайн система
+
+
+🚀 DEPLOYMENT (VERCEL)
+----------------------
+1. Создать репозиторий на GitHub
+2. Подключить к Vercel
+3. Автоматический deploy при push
+
+Бесплатный тариф включает:
+- Неограниченные деплои
+- 100 GB bandwidth
+- Serverless Functions
+- Автоматический SSL
+- Edge Functions
+
+
+📦 ИТОГОВЫЙ package.json (зависимости)
+---------------------------------------
+{
+  "dependencies": {
+    "next": "^14.x",
+    "react": "^18.x",
+    "react-dom": "^18.x",
+    "actify": "latest",
+    "@tiptap/react": "^2.x",
+    "@tiptap/starter-kit": "^2.x",
+    "@tiptap/extension-image": "^2.x",
+    "@tiptap/extension-link": "^2.x",
+    "dexie": "^4.x",
+    "dexie-react-hooks": "^1.x",
+    "zustand": "^4.x",
+    "bcryptjs": "^2.x",
+    "jsonwebtoken": "^9.x"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/react": "^18.x",
+    "@types/bcryptjs": "^2.x",
+    "@types/jsonwebtoken": "^9.x",
+    "typescript": "^5.x",
+    "tailwindcss": "^3.x",
+    "autoprefixer": "^10.x",
+    "postcss": "^8.x"
+  }
+}
+
+
+💡 ПРЕИМУЩЕСТВА ЭТОГО СТЕКА
+----------------------------
+1. ✅ 100% бесплатный (нет лимитов на БД)
+2. ✅ Офлайн работа из коробки
+3. ✅ Быстрая работа (локальное хранилище)
+4. ✅ Современный стек (2025)
+5. ✅ Material Design 3
+6. ✅ TypeScript везде
+7. ✅ Простой deployment на Vercel
+8. ✅ Масштабируемость
+9. ✅ Активное развитие всех библиотек
+
+
+⚠️ АЛЬТЕРНАТИВНЫЙ ВАРИАНТ (с облачной БД)
+------------------------------------------
+Если в будущем понадобится синхронизация между устройствами:
+- Заменить Dexie на Supabase (500 MB free)
+- Или добавить Vercel Postgres + API Routes
+- Dexie оставить для офлайн кеша
+
+
+🎯 ДАННЫЕ ОТ АККАУНТА (тестовые)
+---------------------------------
+Email: admin@notebase.app
+Password: NoteBase2025!
+
+(Это будет хардкоднуто в начале, потом можно добавить регистрацию)
